@@ -1,8 +1,8 @@
 """科技熱點日報 → Telegram。
 
 資料來源：NewsNow 公共 API（https://github.com/ourongxing/newsnow），一次抓多個科技榜單的當下快照。
-流程：每個榜單取前 N 名 → 標題簡轉繁（OpenCC s2twp）→ 建 Telegraph 全文頁 → 發頻道索引訊息
-（標題＋各榜前幾名＋「閱讀全文」按鈕）→ 成功才寫回 state.json。每個台北日期只發一次。無 LLM。
+流程：每個榜單取前 N 名 → 標題簡轉繁（OpenCC s2twp）→ 建 Telegraph 全文頁 → 發索引訊息
+（標題＋各榜前幾名＋「看全文」按鈕）→ 成功才寫回 state.json。每個台北日期只發一次。無 LLM。
 靈感來自 sansan0/TrendRadar（GPL-3.0）；本專案為獨立重寫，未使用其程式碼。
 """
 from __future__ import annotations
@@ -187,16 +187,23 @@ def teaser(title: str) -> str:
     return text[:TEASER_LIMIT].rstrip() + ("…" if len(text) > TEASER_LIMIT else "")
 
 
+def card(icon: str, name: str, title: str, body: str) -> str:
+    """訊息版型（三個日報共用同一種樣子）：【日報】圖示 標題／分隔線／內容／🕒 時間。body 須是已跳脫的 HTML。"""
+    now = dt.datetime.now(dt.timezone(dt.timedelta(hours=8)))
+    return "\n".join([f"<b>【{name}】{icon} {html.escape(title, quote=False)}</b>", "━" * 10, body.strip(), "",
+                      f"🕒 {now:%m/%d %H:%M}"])
+
+
 def build_index_text(date: dt.date, boards: list[Board]) -> str:
-    """頻道索引訊息：標題＋各榜前幾名（標題可點）。"""
+    """索引訊息：各榜前幾名（標題可點）。"""
     ok = [b for b in boards if b.items]
-    lines = [f"<b>📡 {html.escape(day_title(date))}</b>", f"{len(ok)} 個榜單的今日焦點：", ""]
+    lines = []
     for b in ok:
         lines.append(f"<b>{b.source.icon} {html.escape(b.source.name)}</b>")
-        for it in b.items[: b.source.index_items]:
-            lines.append(f'・<a href="{html.escape(it.url, quote=True)}">{html.escape(teaser(it.title))}</a>')
+        for i, it in enumerate(b.items[: b.source.index_items], 1):
+            lines.append(f'{i}. <a href="{html.escape(it.url, quote=True)}">{html.escape(teaser(it.title))}</a>')
         lines.append("")
-    return "\n".join(lines).rstrip()
+    return card("📡", "科技熱榜", f"{date:%m/%d}・{len(ok)} 個榜單", "\n".join(lines))
 
 
 def _node(tag: str, attrs: dict | None = None, children: list | None = None) -> dict:
@@ -272,7 +279,7 @@ def telegram_send_index(bot_token: str, chat_id: str, date: dt.date, boards: lis
         "chat_id": chat_id,
         "text": build_index_text(date, boards),
         "parse_mode": "HTML",
-        "reply_markup": json.dumps({"inline_keyboard": [[{"text": "閱讀全文", "url": page_url}]]}, ensure_ascii=False),
+        "reply_markup": json.dumps({"inline_keyboard": [[{"text": "📖 看全文", "url": page_url}]]}, ensure_ascii=False),
         "link_preview_options": json.dumps({"is_disabled": True}),
     }
     raw = _request(f"https://api.telegram.org/bot{bot_token}/sendMessage", data=urllib.parse.urlencode(params).encode(),

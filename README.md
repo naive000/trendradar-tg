@@ -1,6 +1,6 @@
 # trendradar-tg
 
-每天把科技榜單（Hacker News、GitHub Trending、Product Hunt、V2EX、少數派、掘金、IT 之家、Solidot）整理成日報發到 Telegram：頻道一則索引訊息（各榜前 3 名）＋「閱讀全文」按鈕 → Telegraph 全文頁（每榜前 15 名，中文標題簡轉繁）。
+每天把科技榜單（Hacker News、GitHub Trending、Product Hunt、V2EX、少數派、掘金、IT 之家、Solidot）整理成日報發到 Telegram：頻道一則索引訊息（各榜前 3 名）＋「看全文」按鈕 → Telegraph 全文頁（每榜前 15 名，中文標題簡轉繁）。
 
 靈感來自 [sansan0/TrendRadar](https://github.com/sansan0/TrendRadar)（GPL-3.0）；本專案是獨立重寫的薄殼，未使用其程式碼。資料來自 [NewsNow](https://github.com/ourongxing/newsnow) 的公共 API。
 
@@ -14,7 +14,7 @@
 | 名稱 | 說明 |
 |---|---|
 | `TG_BOT_TOKEN` | 專用 bot 的 token |
-| `TG_CHAT_ID` | 頻道 id（`-100…`；bot 須是管理員且可發佈） |
+| `TG_CHAT_ID` | 私訊的 chat id（要先對 bot 按「開始」）；也可填頻道 id，bot 須是管理員 |
 | `TELEGRAPH_TOKEN` | Telegraph 帳號 token（`--create-telegraph-account` 產生） |
 
 ## 本機

@@ -44,13 +44,14 @@ def test_index_text_converts_and_escapes():
     b = t.Board(SRC, [t.Item('软件 <b> & "x"', "https://a.com/?q=1&r=2")])
     text = t.build_index_text(dt.date(2026, 10, 23), [b])
     assert "軟體" in text and "&lt;b&gt;" in text and "&amp;" in text
-    assert "科技熱點日報 · 2026-10-23" in text
+    assert text.startswith("<b>【科技熱榜】📡 10/23・1 個榜單</b>\n━")
+    assert "\n\n🕒 " in text
 
 
 def test_index_respects_index_items_and_skips_failed_boards():
     failed = t.Board(t.Source("bad", "壞榜", "x"), error="boom")
     text = t.build_index_text(dt.date(2026, 10, 23), [board(5), failed])
-    assert text.count("・") == 1  # index_items=1
+    assert text.count("<a href") == 1  # index_items=1
     assert "壞榜" not in text and "1 個榜單" in text
 
 
